@@ -40,3 +40,61 @@ Sistema para automatizar a geração de pareceres e despachos para a CODIN, util
 ---
 
 ## Estrutura do projeto
+codin-automacao/
+├── app.py # Servidor Flask
+├── database.py # Banco SQLite
+├── buscar_notas.py # Busca de notas na rede
+├── ocr.py # Leitura de notas com Gemini
+├── utils.py # Fallback de modelos e geração de docs
+├── templates/
+│ └── index.html # Interface
+├── static/
+│ ├── app.js # Lógica do frontend
+│ └── style.css # Estilos
+└── requirements.txt # Dependências Python
+
+text
+
+---
+
+## Requisitos
+
+- Python 3.12+
+- Chave de API do Gemini (gratuita no Google AI Studio)
+- Acesso à pasta de rede onde as notas fiscais estão armazenadas (opcional)
+
+---
+
+## Como rodar
+
+1. Clone o repositório
+
+2. Crie um ambiente virtual:
+   ```bash
+   python -m venv venv
+   source venv/bin/activate  # Linux/Mac
+   venv\Scripts\activate     # Windows
+
+3. Instale as dependências:
+    pip install -r requirements.txt
+
+
+4. Rode o servidor:
+
+    python app.py
+    Acesse no navegador: http://localhost:5000
+
+5. Configure sua chave Gemini no painel de configurações (⚙️)
+
+Contratos configurados
+Atualmente o sistema já vem com 8 contratos pré-configurados:
+
+Contrato	Empresa	Contrato
+DADY_ILHA	Dady Ilha	018/2022
+ZIMBRA	PRODERJ	009/2022
+CLARO	Claro S/A	002/2022
+VIVO	Telefônica Brasil	006/2024
+SIMPRESS	Simpress	001/2024
+DATACORPORE	Data Corpore	014/2022
+GIGALINK	Gigalink	010/2025
+NTSEC	NTSEC	011/2022
