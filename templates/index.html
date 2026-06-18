@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CODIN - Gerador de Documentos</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div id="app">
+        <header>
+            <div class="header-title">
+                <span class="logo">CODIN</span>
+                <span class="header-sub">Gerador de Documentos</span>
+            </div>
+            <div class="header-actions">
+                <button class="btn-icon" onclick="window.location.href='/'">🏠</button>
+                <button class="btn-icon" id="btn-config">⚙</button>
+            </div>
+        </header>
+
+        <!-- Config Panel -->
+        <div id="config-panel" class="panel hidden">
+            <h3>Configurações</h3>
+            <div class="field">
+                <label>Chave Gemini API</label>
+                <input type="password" id="gemini-key" placeholder="AIza...">
+                <button class="btn-primary" id="btn-save-config" style="margin-top: 10px;">Salvar</button>
+            </div>
+            <hr>
+            <h3>Assinaturas</h3>
+            <div id="assinaturas-list"></div>
+            <button class="btn-primary" id="btn-add-assinatura">+ Adicionar Assinatura</button>
+        </div>
+
+        <!-- Main Form -->
+        <main>
+            <div class="form-card">
+                <div class="field">
+                    <label>Contrato</label>
+                    <select id="contrato">
+                        <option value="">Selecione o contrato...</option>
+                        {% for c in contratos %}
+                        <option value="{{ c.id }}">{{ c.label }} — {{ c.numero_contrato }}</option>
+                        {% endfor %}
+                    </select>
+                    <div style="margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap;">
+                        <button class="btn-small" id="btn-editar-contrato">✏️ Editar</button>
+                        <button class="btn-small btn-danger" id="btn-remover-contrato">🗑️ Remover</button>
+                        <button class="btn-small btn-success" id="btn-novo-contrato">➕ Novo</button>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label>Mês de referência</label>
+                    <input type="text" id="mes" placeholder="ex: Junho/2026">
+                </div>
+
+                <div class="field">
+                    <label>Observação (opcional)</label>
+                    <textarea id="observacao" rows="2" placeholder="Ex: Neste mês houve um problema..."></textarea>
+                </div>
+
+                <!-- Modo de entrada -->
+                <div class="field">
+                    <label>Modo de entrada da nota</label>
+                    <div style="display: flex; gap: 10px; margin-top: 5px;">
+                        <button class="btn-primary" id="btn-buscar-nota" style="flex:1;">🔍 Buscar Automático</button>
+                        <button class="btn-primary" id="btn-entrada-manual" style="flex:1; background: var(--bg-hover);">✏️ Manual</button>
+                    </div>
+                    <div id="auto-status" style="margin-top: 8px; font-size: 13px; color: var(--text-secondary);">
+                        ✏️ Modo manual - preencha os dados da nota
+                    </div>
+                </div>
+
+                <!-- Entrada Manual -->
+                <div class="field" id="manual-section">
+                    <div class="field-row">
+                        <div class="flex1">
+                            <input type="text" id="nf_numero" placeholder="Nº da Nota">
+                        </div>
+                        <div class="flex1">
+                            <input type="text" id="nf_valor" placeholder="Valor (ex: 1.234,56)">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- NTSEC -->
+                <div id="ntsec-section" class="hidden">
+                    <hr>
+                    <h4>NTSEC - Duas Notas</h4>
+                    <div class="field-row">
+                        <div class="flex1">
+                            <label>Nota 1 - Número</label>
+                            <input type="text" id="ntsec-nf1-num" placeholder="Nº">
+                        </div>
+                        <div class="flex1">
+                            <label>Nota 1 - Valor</label>
+                            <input type="text" id="ntsec-nf1-val" placeholder="Valor">
+                        </div>
+                    </div>
+                    <div class="field-row">
+                        <div class="flex1">
+                            <label>Nota 2 - Número</label>
+                            <input type="text" id="ntsec-nf2-num" placeholder="Nº">
+                        </div>
+                        <div class="flex1">
+                            <label>Nota 2 - Valor</label>
+                            <input type="text" id="ntsec-nf2-val" placeholder="Valor">
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn-gerar" id="btn-gerar">Gerar Documentos ⏳</button>
+
+                <!-- PROGRESS BAR -->
+                <div id="progress-wrap" class="hidden">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                    <div class="progress-label" id="progress-label">Aguarde...</div>
+                </div>
+
+                <!-- LOG DE ATIVIDADES -->
+                <div id="log-area" class="hidden">
+                    <div class="log-header">
+                        <span class="log-title">📋 Atividades da IA</span>
+                        <button class="btn-small" id="btn-clear-log">Limpar</button>
+                    </div>
+                    <div class="log-container" id="log-container"></div>
+                </div>
+
+                <!-- DADOS EXTRAÍDOS -->
+                <div id="dados-extraidos" class="hidden">
+                    <div class="dados-header">
+                        <span class="dados-title">📄 Dados Extraídos da Nota</span>
+                    </div>
+                    <div id="dados-grid" class="dados-grid"></div>
+                </div>
+            </div>
+
+            <!-- Results -->
+            <div id="results" class="hidden">
+                <div class="doc-card">
+                    <div class="doc-header">
+                        <span class="doc-label">Parecer</span>
+                        <button class="btn-copy" id="copy-parecer">Copiar</button>
+                    </div>
+                    <textarea class="doc-textarea" id="parecer-text" rows="12"></textarea>
+                </div>
+
+                <div class="doc-card">
+                    <div class="doc-header">
+                        <span class="doc-label">Despacho</span>
+                        <button class="btn-copy" id="copy-despacho">Copiar</button>
+                    </div>
+                    <textarea class="doc-textarea" id="despacho-text" rows="25"></textarea>
+                </div>
+            </div>
+
+            <div class="error-msg hidden" id="error-msg"></div>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
